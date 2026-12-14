@@ -23,6 +23,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 把 GitHub Secrets 裡的 Supabase 設定寫成 js/config.js（只在部署的網頁裡，不會進 repo）
+      # 只能放 Project URL 和 publishable key；secret key 不要放進任何地方。
+      - name: Write js/config.js from secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "沒有設定 Supabase secrets，網頁會是本機示範模式。"
+            exit 0
+          fi
+          case "$SUPABASE_PUBLISHABLE_KEY" in
+            sb_secret_*) echo "::error::SUPABASE_PUBLISHABLE_KEY 放到 secret key 了！請改成 publishable key。"; exit 1 ;;
+          esac
+          python3 - <<'PY'
+          import json, os
+          cfg = {"url": os.environ["SUPABASE_URL"].strip().rstrip("/"),
+                 "key": os.environ["SUPABASE_PUBLISHABLE_KEY"].strip()}
+          with open("js/config.js", "w", encoding="utf-8") as f:
+              f.write("export default " + json.dumps(cfg) + ";\n")
+          PY
+          echo "已產生 js/config.js"
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
