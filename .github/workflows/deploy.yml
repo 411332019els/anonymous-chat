@@ -38,11 +38,28 @@ jobs:
             sb_secret_*) echo "::error::SUPABASE_PUBLISHABLE_KEY 放到 secret key 了！請改成 publishable key。"; exit 1 ;;
           esac
           python3 - <<'PY'
-          import json, os
-          cfg = {"url": os.environ["SUPABASE_URL"].strip().rstrip("/"),
-                 "key": os.environ["SUPABASE_PUBLISHABLE_KEY"].strip()}
+          import json, os, re, sys
+
+          def clean(value, prefix):
+              v = value.strip()
+              if v.upper().startswith(prefix + "="):      # 貼到整行 SUPABASE_URL=...
+                  v = v[len(prefix) + 1:]
+              return v.strip().strip('"').strip("'").strip()
+
+          url = clean(os.environ["SUPABASE_URL"], "SUPABASE_URL").rstrip("/")
+          key = clean(os.environ["SUPABASE_PUBLISHABLE_KEY"], "SUPABASE_PUBLISHABLE_KEY")
+
+          if not re.fullmatch(r"https://[a-z0-9]{20}\.supabase\.co", url):
+              # URL 本來就是公開的，可以印出來幫忙除錯
+              print(f"::error::SUPABASE_URL 格式不對：{url!r}。應該長得像 https://abcdefghijklmnopqrst.supabase.co（https:// + 20 個英數字 + .supabase.co）")
+              sys.exit(1)
+          if not (key.startswith("sb_publishable_") or key.startswith("eyJ")):
+              print(f"::error::SUPABASE_PUBLISHABLE_KEY 應該以 sb_publishable_ 開頭（目前開頭是 {key[:6]!r}，長度 {len(key)}）")
+              sys.exit(1)
+
           with open("js/config.js", "w", encoding="utf-8") as f:
-              f.write("export default " + json.dumps(cfg) + ";\n")
+              f.write("export default " + json.dumps({"url": url, "key": key}) + ";\n")
+          print("URL:", url)
           PY
           echo "已產生 js/config.js"
 
