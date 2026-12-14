@@ -49,9 +49,12 @@ jobs:
           url = clean(os.environ["SUPABASE_URL"], "SUPABASE_URL").rstrip("/")
           key = clean(os.environ["SUPABASE_PUBLISHABLE_KEY"], "SUPABASE_PUBLISHABLE_KEY")
 
+          if url.startswith("sb_") or key.startswith("sb_secret_"):
+              print("::error::secret 裡放的是金鑰，不是網址／publishable key。請確認 SUPABASE_URL 是 https://xxxx.supabase.co，SUPABASE_PUBLISHABLE_KEY 是 sb_publishable_...，secret key 不要放在任何地方。")
+              sys.exit(1)
           if not re.fullmatch(r"https://[a-z0-9]{20}\.supabase\.co", url):
               # URL 本來就是公開的，可以印出來幫忙除錯
-              print(f"::error::SUPABASE_URL 格式不對（長度 {len(url)}，開頭 {url[:12]!r}，結尾 {url[-12:]!r}，有省略號：{'…' in url or '...' in url}）。應該長得像 https://abcdefghijklmnopqrst.supabase.co（https:// + 20 個英數字 + .supabase.co）")
+              print(f"::error::SUPABASE_URL 格式不對（長度 {len(url)}，開頭是 https:// 嗎：{url.startswith('https://')}）。應該長得像 https://abcdefghijklmnopqrst.supabase.co（https:// + 20 個英數字 + .supabase.co）")
               sys.exit(1)
           if not (key.startswith("sb_publishable_") or key.startswith("eyJ")):
               print(f"::error::SUPABASE_PUBLISHABLE_KEY 應該以 sb_publishable_ 開頭（目前開頭是 {key[:6]!r}，長度 {len(key)}）")
