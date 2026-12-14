@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#9F0050" />
+  <title>匿名聊天室</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- 畫面一：輸入代號 -->
+  <main id="login-screen" class="login">
+    <form id="login-form" class="login-card" novalidate>
+      <span class="mode-badge" data-mode-badge hidden>本機示範模式</span>
+      <div class="logo" aria-hidden="true">匿</div>
+      <h1>匿名聊天室</h1>
+      <p class="sub">不用登入，輸入代號就能開始聊天</p>
+      <label for="name-input" class="visually-hidden">代號</label>
+      <input id="name-input" name="name" type="text" autocomplete="off" enterkeyhint="go"
+             placeholder="輸入你的代號" />
+      <p class="hint">1～12 個字，中英文、數字、emoji 都可以</p>
+      <p id="login-error" class="error" role="alert"></p>
+      <button id="login-button" type="submit" class="btn-primary">進入聊天室</button>
+    </form>
+  </main>
+
+  <!-- 畫面二：聊天室 -->
+  <div id="chat-screen" class="chat" hidden>
+    <header class="topbar">
+      <h1>匿名聊天室 <span class="mode-badge" data-mode-badge hidden>本機示範模式</span></h1>
+      <button id="online-toggle" class="online-toggle" type="button" aria-expanded="false" aria-controls="online-panel">
+        <span class="dot" aria-hidden="true"></span><span id="online-count">0</span> 人在線<span class="caret" aria-hidden="true">▾</span>
+      </button>
+      <button id="leave-button" class="btn-ghost" type="button">離開</button>
+    </header>
+
+    <div id="conn-banner" class="conn-banner" role="status" hidden>連線中斷，重新連線中…</div>
+
+    <div class="chat-body">
+      <section class="messages-wrap" aria-label="訊息">
+        <ol id="messages" class="messages" aria-live="polite"></ol>
+      </section>
+      <aside id="online-panel" class="online-panel" aria-label="線上名單">
+        <h2>線上 (<span id="online-count-side">0</span>)</h2>
+        <ul id="online-list" class="online-list"></ul>
+      </aside>
+    </div>
+
+    <footer class="composer">
+      <div id="typing" class="typing" aria-live="polite"></div>
+      <form id="send-form" class="send-row">
+        <label for="msg-input" class="visually-hidden">訊息</label>
+        <textarea id="msg-input" rows="1" maxlength="500" placeholder="輸入訊息…" enterkeyhint="enter"></textarea>
+        <button id="send-button" class="btn-primary send" type="submit" disabled>送出</button>
+      </form>
+      <div class="composer-meta">
+        <span>訊息只保留最近的 200 則</span>
+        <span id="send-error" class="error" role="alert"></span>
+        <span id="char-count">0/500</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
