@@ -1,0 +1,14 @@
+# 金鑰設定（見 docs/architecture.md 第 8 節）
+js/config.js
+.env
+.env.*
+
+# 系統與編輯器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 以防萬一
+node_modules/
+dist/
